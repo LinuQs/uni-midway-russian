@@ -15,9 +15,9 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Uni · Русификатор Мидвэя")]
 [assembly:AssemblyProduct("Uni Midway")]
 [assembly:AssemblyCompany("Uni")]
-[assembly:AssemblyVersion("0.3.1.0")]
-[assembly:AssemblyFileVersion("0.3.1.0")]
-[assembly:AssemblyInformationalVersion("0.3.1-test")]
+[assembly:AssemblyVersion("0.3.2.0")]
+[assembly:AssemblyFileVersion("0.3.2.0")]
+[assembly:AssemblyInformationalVersion("0.3.2-test")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("MidwayChecks")]
 
 namespace UniMidway {
@@ -57,6 +57,7 @@ internal sealed class Program {
         LoadImage("OverlayIcon","overlay");
         Link("Telegram","https://t.me/unispotio");
         Link("Site","https://unispot.io/");
+        Link("GitHub","https://github.com/LinuQs/uni-midway-russian");
         Link("Overlay","https://unispot.io/products/overlay");
         Get<TextBlock>("Build").Text="Русский перевод  ·  Клиент "+patch.Version;
         Get<TextBlock>("Version").Text="Тестовая версия "+Assembly.GetExecutingAssembly().GetName().Version.ToString(3);

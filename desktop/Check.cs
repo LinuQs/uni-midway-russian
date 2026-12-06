@@ -32,8 +32,12 @@ internal static class Check {
         var edge=button.TranslatePoint(new Point(0,button.ActualHeight),page);
         if(edge.Y>page.ActualHeight-76 || button.ActualHeight<44)
             throw new Exception("Action layout: "+edge.Y+" / "+page.ActualHeight);
-        foreach(string name in new[]{"Site","Telegram","Overlay"}) {
+        double right=0;
+        foreach(string name in new[]{"Telegram","Site","GitHub","Overlay"}) {
             var link=(Button)app.Window.FindName(name);
+            double left=link.TranslatePoint(new Point(0,0),page).X;
+            Assert(left>=right+9 && left+link.ActualWidth<=page.ActualWidth-23);
+            right=left+link.ActualWidth;
             if(link.ActualWidth+1<link.DesiredSize.Width-link.Margin.Left-link.Margin.Right || link.ActualHeight<40)
                 throw new Exception(name+" layout: "+link.RenderSize+" / "+link.DesiredSize);
             Assert(((string)link.ToolTip).StartsWith("https://"));

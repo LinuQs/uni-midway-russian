@@ -109,7 +109,7 @@
     </StackPanel>
     <Border Grid.Row="2" Background="#101725" BorderBrush="#263249" BorderThickness="0,1,0,0" Padding="24,0">
      <Grid Height="42" VerticalAlignment="Center">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Button Name="Telegram" Background="Transparent" AutomationProperties.Name="Канал Uni в Telegram">
        <StackPanel Orientation="Horizontal">
         <Path Width="18" Height="16" Stretch="Uniform" VerticalAlignment="Center" Fill="#63BCF5" Data="M21 3 Q23 2.3 22.5 5 L19.3 20 Q19 22 17.2 20.9 L11 16.3 Q10 15.6 11.1 14.5 L18 7.9 Q18.6 7.1 17.6 7.6 L8.3 13.5 Q7.6 14 6.6 13.7 L2 12.2 Q0 11.4 2.4 10.3 Z"/>
@@ -122,7 +122,13 @@
         <TextBlock Margin="9,0,0,0">Сайт Uni</TextBlock>
        </StackPanel>
       </Button>
-      <Button Name="Overlay" Grid.Column="3" BorderBrush="#5578D0" Padding="12,0,15,0" AutomationProperties.Name="Подробнее о UniPlus Overlay для Dota 2">
+      <Button Name="GitHub" Grid.Column="2" Margin="10,0,0,0" Background="Transparent" Padding="13,0" AutomationProperties.Name="Исходный код русификатора на GitHub">
+       <StackPanel Orientation="Horizontal">
+        <Path VerticalAlignment="Center" Stroke="#BDD1FF" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M5 3 L1 7 L5 11 M13 3 L17 7 L13 11 M11 0 L7 14"/>
+        <TextBlock Margin="9,0,0,0">GitHub</TextBlock>
+       </StackPanel>
+      </Button>
+      <Button Name="Overlay" Grid.Column="4" BorderBrush="#5578D0" Padding="12,0,15,0" AutomationProperties.Name="Подробнее о UniPlus Overlay для Dota 2">
        <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#253F79" Offset="0"/><GradientStop Color="#19294D" Offset="1"/></LinearGradientBrush></Button.Background>
        <StackPanel Orientation="Horizontal">
         <Image Name="OverlayIcon" Width="25" Height="25" RenderOptions.BitmapScalingMode="HighQuality"/>
