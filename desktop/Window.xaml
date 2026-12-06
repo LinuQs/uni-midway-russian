@@ -1,0 +1,118 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Uni · Русификатор" Width="620" Height="526" WindowStartupLocation="CenterScreen"
+ WindowStyle="None" ResizeMode="CanMinimize" Background="#0B101B" Foreground="#F1F5FF"
+ FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="0" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="10" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#F1F5FF"/>
+   <Setter Property="Background" Value="#1B2639"/>
+   <Setter Property="BorderBrush" Value="#34425A"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="16,0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Name="Face" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
+       <Grid>
+        <Border Name="Light" Background="White" Opacity="0" CornerRadius="8"/>
+        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Light" Property="Opacity" Value=".09"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Light" Property="Opacity" Value=".16"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#BDD1FF"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".5"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="CaptionButton" TargetType="Button">
+   <Setter Property="Width" Value="44"/><Setter Property="Height" Value="44"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#E6EDFF"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Name="Bg" Background="{TemplateBinding Background}" BorderThickness="1" BorderBrush="Transparent">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="#243145"/></Trigger>
+     <MultiTrigger><MultiTrigger.Conditions><Condition Property="Tag" Value="close"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions><Setter TargetName="Bg" Property="Background" Value="#B53E45"/></MultiTrigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="#9BB7FF"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+  <Border Name="Page" Width="620" Height="526" Background="#0B101B" BorderBrush="#303C50" BorderThickness="1">
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="45"/><RowDefinition/><RowDefinition Height="42"/></Grid.RowDefinitions>
+    <Border Background="#121A29" BorderBrush="#2B394F" BorderThickness="0,0,0,1">
+     <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+       <Button Name="Minimize" Style="{StaticResource CaptionButton}" AutomationProperties.Name="Свернуть" ToolTip="Свернуть">
+        <Path Data="M0 5 H11" Stroke="#E6EDFF" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       </Button>
+       <Button Name="Close" Style="{StaticResource CaptionButton}" Tag="close" AutomationProperties.Name="Закрыть" ToolTip="Закрыть">
+        <Path Data="M0 0 L9 9 M9 0 L0 9" Stroke="#E6EDFF" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+       </Button>
+      </StackPanel>
+      <StackPanel Name="DragArea" Background="Transparent" Orientation="Horizontal">
+       <TextBlock Margin="21,0,0,0" VerticalAlignment="Center" FontSize="22" FontFamily="Segoe UI Black">Uni<Run Foreground="#A7BEFF">.</Run></TextBlock>
+       <TextBlock Margin="13,2,0,0" VerticalAlignment="Center" FontSize="13" Foreground="#A2B1CC">Русификатор</TextBlock>
+      </StackPanel>
+     </DockPanel>
+    </Border>
+    <StackPanel Grid.Row="1" Margin="24,22,24,0">
+     <Grid Height="150" ClipToBounds="True">
+      <Grid.Clip><RectangleGeometry Rect="0,0,570,150" RadiusX="13" RadiusY="13"/></Grid.Clip>
+      <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="1,0"><GradientStop Color="#162335" Offset="0"/><GradientStop Color="#294477" Offset=".76"/><GradientStop Color="#387D91" Offset="1"/></LinearGradientBrush></Rectangle.Fill></Rectangle>
+      <Image Name="Art" Width="390" Height="292" Margin="0,-4,-22,0" HorizontalAlignment="Right" VerticalAlignment="Top" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+       <GradientStop Color="#152332" Offset="0"/><GradientStop Color="#122331" Offset=".36"/><GradientStop Color="#DF10212E" Offset=".46"/><GradientStop Color="#0010212E" Offset=".72"/>
+      </LinearGradientBrush></Rectangle.Fill></Rectangle>
+      <StackPanel Margin="22,0" VerticalAlignment="Center">
+       <TextBlock Foreground="#C4D6EC" FontWeight="SemiBold">Dota 2</TextBlock>
+       <TextBlock FontSize="31" FontWeight="Bold" Margin="0,2,0,8">Балаган безумия</TextBlock>
+       <TextBlock Name="Build" Foreground="#C4D6EC" FontSize="13"/>
+      </StackPanel>
+      <Border BorderThickness="1" BorderBrush="#26FFFFFF" CornerRadius="13"/>
+     </Grid>
+     <TextBlock Margin="0,18,0,8" FontWeight="SemiBold">Папка игры</TextBlock>
+     <DockPanel Height="41">
+      <Button Name="Browse" DockPanel.Dock="Right" Margin="9,0,0,0">Изменить</Button>
+      <Border Background="#121A29" CornerRadius="9" BorderBrush="#34425A" BorderThickness="1" Padding="13,0">
+       <DockPanel>
+        <Path Margin="0,0,11,0" VerticalAlignment="Center" Data="M1 4 Q1 2 3 2 H7 L9 4 H16 Q18 4 18 6 V14 Q18 16 16 16 H3 Q1 16 1 14 Z" Stroke="#A7BEFF" StrokeThickness="1.4" StrokeLineJoin="Round"/>
+        <TextBlock Name="Folder" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="#DFE7F7" FontSize="13"/>
+       </DockPanel>
+      </Border>
+     </DockPanel>
+     <StackPanel Name="Notice" Height="90" Margin="0,17,0,0" ToolTipService.ShowDuration="60000">
+      <StackPanel Orientation="Horizontal">
+       <Ellipse Name="Dot" Width="8" Height="8" Margin="1,2,9,0" Fill="#A7BEFF"/>
+       <TextBlock Name="State" FontSize="17" FontWeight="SemiBold"/>
+      </StackPanel>
+      <TextBlock Name="Hint" Margin="0,5,0,0" Foreground="#B8C5DA" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" MaxHeight="57" FontSize="14"/>
+     </StackPanel>
+     <DockPanel Height="46">
+      <Button Name="Refresh" DockPanel.Dock="Right" MinWidth="126" Margin="10,0,0,0">Проверить</Button>
+      <Button Name="Action" Background="#3564FF" BorderBrush="#567EFF" Foreground="White" FontSize="15"/>
+     </DockPanel>
+    </StackPanel>
+    <Border Grid.Row="2" BorderBrush="#263249" BorderThickness="0,1,0,0">
+     <DockPanel Margin="24,0" VerticalAlignment="Center" TextElement.FontSize="12" TextElement.Foreground="#A2B1CC">
+      <TextBlock Name="Version" DockPanel.Dock="Right"/>
+      <TextBlock>Неофициальный перевод Uni для Dota 2</TextBlock>
+     </DockPanel>
+    </Border>
+   </Grid>
+  </Border>
+ </Viewbox>
+</Window>
