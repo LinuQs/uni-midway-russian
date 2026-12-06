@@ -23,14 +23,21 @@ internal static class Check {
         b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Finish(app);
     }
-    static void Render(Program app,string state,string output,int width=620,int height=526) {
+    static void Render(Program app,string state,string output,int width=620,int height=560) {
         var root=(FrameworkElement)app.Window.Content;
         var size=new Size(width,height);
         root.Measure(size);root.Arrange(new Rect(size));root.UpdateLayout();
         var page=(FrameworkElement)app.Window.FindName("Page");
         var button=(Button)app.Window.FindName("Action");
         var edge=button.TranslatePoint(new Point(0,button.ActualHeight),page);
-        Assert(edge.Y<=page.ActualHeight-50 && button.ActualHeight>=44);
+        if(edge.Y>page.ActualHeight-76 || button.ActualHeight<44)
+            throw new Exception("Action layout: "+edge.Y+" / "+page.ActualHeight);
+        foreach(string name in new[]{"Site","Telegram","Overlay"}) {
+            var link=(Button)app.Window.FindName(name);
+            if(link.ActualWidth+1<link.DesiredSize.Width-link.Margin.Left-link.Margin.Right || link.ActualHeight<40)
+                throw new Exception(name+" layout: "+link.RenderSize+" / "+link.DesiredSize);
+            Assert(((string)link.ToolTip).StartsWith("https://"));
+        }
         var bmp=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
         bmp.Render(root);
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
@@ -127,7 +134,8 @@ internal static class Check {
         var runtime=new Application();
         System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         var app=new Program();
-        if(Patch.Blocker(dir)==null) {
+        string blocker=Patch.Blocker(dir);
+        if(blocker==null) {
             using(File.Open(idx,FileMode.Open,FileAccess.Read,FileShare.Read)) {
                 Block(()=>patch.Change(dir,Status.Ready));
                 app.InspectFolder(dir);Finish(app);
@@ -141,7 +149,9 @@ internal static class Check {
             Assert(File.ReadAllBytes(idx).SequenceEqual(original));
             Console.WriteLine("PASS WPF refresh, cancel, install and restore with real process and file lock guards");
         } else {
-            throw new IOException("UI verification requires closed Steam: "+Patch.Blocker(dir));
+            app.InspectFolder(dir);Finish(app);
+            Assert(!((Button)app.Window.FindName("Action")).IsEnabled);
+            Console.WriteLine("PASS blocked installation while Steam or Dota is running");
         }
         UpdatedClient(patch,args[0],dir,idle);Directory.Delete(dir,true);
         Console.WriteLine("PASS corrupt backup, changed index, missing shard and orphan recovery");
@@ -161,7 +171,12 @@ internal static class Check {
         // Create the real native chrome without displaying or capturing the desktop.
         Assert(new System.Windows.Interop.WindowInteropHelper(app.Window).EnsureHandle()!=IntPtr.Zero);
         app.Window.Close();runtime.Shutdown();
-        Console.WriteLine("PASS all WPF states rendered offscreen");return 0;
+        Console.WriteLine("PASS all WPF states rendered offscreen");
+        if(blocker!=null) {
+            Console.Error.WriteLine("Incomplete UI test. Close Steam and Dota to test the install and restore buttons.");
+            return 2;
+        }
+        return 0;
     }
 }
 }

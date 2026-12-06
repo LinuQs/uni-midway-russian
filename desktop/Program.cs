@@ -15,9 +15,9 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Uni · Русификатор Мидвэя")]
 [assembly:AssemblyProduct("Uni Midway")]
 [assembly:AssemblyCompany("Uni")]
-[assembly:AssemblyVersion("0.3.0.0")]
-[assembly:AssemblyFileVersion("0.3.0.0")]
-[assembly:AssemblyInformationalVersion("0.3.0-test")]
+[assembly:AssemblyVersion("0.3.1.0")]
+[assembly:AssemblyFileVersion("0.3.1.0")]
+[assembly:AssemblyInformationalVersion("0.3.1-test")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("MidwayChecks")]
 
 namespace UniMidway {
@@ -53,11 +53,11 @@ internal sealed class Program {
         var work=SystemParameters.WorkArea;
         double scale=Math.Min(1,Math.Min((work.Width-12)/Window.Width,(work.Height-12)/Window.Height));
         Window.Width=Math.Floor(Window.Width*scale); Window.Height=Math.Floor(Window.Height*scale);
-        var art=new BitmapImage();
-        using(var stream=Patch.Resource("art")) if(stream!=null) {
-            art.BeginInit();art.CacheOption=BitmapCacheOption.OnLoad;art.StreamSource=stream;art.EndInit();art.Freeze();
-            Get<Image>("Art").Source=art;
-        }
+        LoadImage("Art","art");
+        LoadImage("OverlayIcon","overlay");
+        Link("Telegram","https://t.me/unispotio");
+        Link("Site","https://unispot.io/");
+        Link("Overlay","https://unispot.io/products/overlay");
         Get<TextBlock>("Build").Text="Русский перевод  ·  Клиент "+patch.Version;
         Get<TextBlock>("Version").Text="Тестовая версия "+Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
         Get<StackPanel>("DragArea").MouseLeftButtonDown+=(s,e)=>{
@@ -81,6 +81,25 @@ internal sealed class Program {
             if(busy)return;
             if(!confirming) { Confirm(); return; }
             Run(true);
+        };
+    }
+    void LoadImage(string name,string resource) {
+        var image=new BitmapImage();
+        using(var stream=Patch.Resource(resource)) {
+            image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;
+            image.StreamSource=stream;image.EndInit();image.Freeze();
+        }
+        Get<Image>(name).Source=image;
+    }
+    void Link(string name,string url) {
+        var button=Get<Button>(name);
+        button.ToolTip=url;
+        button.Click+=delegate {
+            try {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true});
+            } catch(System.ComponentModel.Win32Exception) {
+                MessageBox.Show(Window,"Откройте ссылку в браузере вручную.\n"+url,"Uni",MessageBoxButton.OK,MessageBoxImage.Information);
+            }
         };
     }
     sealed class Owner:Forms.IWin32Window {

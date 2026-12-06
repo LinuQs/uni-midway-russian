@@ -1,4 +1,4 @@
-param([string]$Out="$PSScriptRoot\..\out", [string]$Payload, [string]$Banner, [string]$Icon)
+param([string]$Out="$PSScriptRoot\..\out", [string]$Payload)
 $ErrorActionPreference='Stop'
 $fw=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $catalog = '-'
@@ -7,8 +7,10 @@ $Out=(New-Item -Force -Type Directory $Out).FullName
 python -B "$PSScriptRoot\bundle.py" $catalog "$Out\patch.gz"
 if ($LASTEXITCODE) { throw 'Packaging failed' }
 $common=@('/nologo','/platform:x64','/optimize+','/codepage:65001',"/win32manifest:$PSScriptRoot\app.manifest","/lib:$fw\WPF",'/r:PresentationCore.dll,PresentationFramework.dll,WindowsBase.dll,System.Xaml.dll,System.Windows.Forms.dll',"/resource:$Out\patch.gz,patch","/resource:$PSScriptRoot\Window.xaml,window","$PSScriptRoot\Vpk.cs","$PSScriptRoot\Localization.cs","$PSScriptRoot\Patch.cs","$PSScriptRoot\Program.cs")
-if ($Icon) { $common += "/win32icon:$((Resolve-Path -LiteralPath $Icon).Path)" }
-if ($Banner) { $common += "/resource:$((Resolve-Path -LiteralPath $Banner).Path),art" }
+$assets=Join-Path $PSScriptRoot '..\assets'
+$common += "/win32icon:$assets\uni.ico"
+$common += "/resource:$assets\midway.jpg,art"
+$common += "/resource:$assets\overlay.png,overlay"
 & "$fw\csc.exe" /target:winexe "/out:$Out\Uni-Midway.exe" @common
 if ($LASTEXITCODE) { throw 'Application compilation failed' }
 if (!$Payload) { Get-FileHash "$Out\Uni-Midway.exe"; return }

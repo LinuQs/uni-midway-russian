@@ -17,3 +17,8 @@
 !/locale/uni-ru.json
 !/locale/english-sha256.json
 !/pack/build.py
+!/assets/
+!/assets/midway.jpg
+!/assets/uni.ico
+!/assets/overlay.png
+!/assets/preview.png
