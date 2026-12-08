@@ -13,8 +13,8 @@ ENTRY = Struct("<IHHIIH")
 BLOCK = Struct("<HHII16s")
 EMPTY_SIGNATURE = bytes.fromhex("3412aa5501000000000000000000000000000000")
 SET = "dark_carnival_game_mode"
-ENGLISH_SHA256 = "600191c9ce721a7107bc9db70ea550e69b6e429ff13ff5f3de1bd3bd158fdae4"
-PAIR = re.compile(r'^[ \t]*"([^"\r\n]+)"[ \t]+"((?:[^"\\\r\n]|\\.)*)"', re.M)
+ENGLISH_SHA256 = "8db4a9d190648c52678aae0a748819162d4a77ad76573bdbbd0de8f3a110779f"
+PAIR = re.compile(r'^[ \t]*"([^"\r\n]+)"[ \t]+"((?:[^"\\]|\\.)*)"', re.M)
 PARAM = re.compile(r'%[a-zA-Z_][\w.:]*%|\{[a-z]:[^{}]+\}|%[sd]\d+|<[^>]+>|%%')
 
 

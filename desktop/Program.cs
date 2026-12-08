@@ -15,9 +15,9 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Uni · Русификатор Мидвэя")]
 [assembly:AssemblyProduct("Uni Midway")]
 [assembly:AssemblyCompany("Uni")]
-[assembly:AssemblyVersion("0.3.2.0")]
-[assembly:AssemblyFileVersion("0.3.2.0")]
-[assembly:AssemblyInformationalVersion("0.3.2-test")]
+[assembly:AssemblyVersion("0.3.3.0")]
+[assembly:AssemblyFileVersion("0.3.3.0")]
+[assembly:AssemblyInformationalVersion("0.3.3-test")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("MidwayChecks")]
 
 namespace UniMidway {

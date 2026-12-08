@@ -10,7 +10,22 @@ internal sealed class Localization {
     sealed class Row { internal string Key, EnglishHash, Russian; }
     readonly List<Row> rows=new List<Row>();
     static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
-    static readonly Regex Pair=new Regex(@"^[ \t]*""([^""\r\n]+)""[ \t]+""((?:[^""\\\r\n]|\\.)*)""[ \t]*(?://[^\r\n]*)?$",RegexOptions.Compiled);
+    const string Entry=@"[ \t]*""([^""\r\n]+)""[ \t]+""((?:[^""\\]|\\.)*)""[ \t]*(?://[^\r\n]*)?";
+    static readonly Regex Pair=new Regex(@"\A"+Entry+@"\z",RegexOptions.Compiled);
+    // Keep multiline values intact. Non-entry lines still go through the strict table parser.
+    static readonly Regex Record=new Regex(@"\G(?:"+Entry+@"|[^\r\n]*)(?=\r?\n|\z)");
+    static string[] Records(string text) {
+        var lines=new List<string>();
+        int start=0;
+        while(true) {
+            var match=Record.Match(text,start);
+            if(!match.Success)throw Table.Invalid();
+            lines.Add(match.Value);
+            start+=match.Length;
+            if(start==text.Length)return lines.ToArray();
+            start+=text[start]=='\r'?2:1;
+        }
+    }
     static string Field(BinaryReader r) {
         int n=r.ReadInt32();
         if(n<1 || n>1048576)throw new InvalidDataException();
@@ -31,7 +46,7 @@ internal sealed class Localization {
         internal readonly Dictionary<string,string> Values=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         internal int End;
         internal Table(byte[] bytes,string language) {
-            Lines=Utf8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n","\n").Split('\n');
+            Lines=Records(Utf8.GetString(bytes).TrimStart('\uFEFF'));
             int phase=0;
             for(int i=0;i<Lines.Length;i++) {
                 string line=Lines[i].Trim();
@@ -50,7 +65,7 @@ internal sealed class Localization {
             }
             if(phase!=7)throw Invalid();
         }
-        static InvalidDataException Invalid() {return new InvalidDataException("Формат локализации Dota изменился. Нужна проверка новой версии.");}
+        internal static InvalidDataException Invalid() {return new InvalidDataException("Формат локализации Dota изменился. Нужна проверка новой версии.");}
     }
     internal byte[] Merge(byte[] english,byte[] russian,out int applied,out int changed,out int official) {
         var en=new Table(english,"English");var ru=new Table(russian,"Russian");

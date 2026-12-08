@@ -53,7 +53,7 @@ internal static class Check {
     static void UpdatedClient(Patch patch,string root,string dir,Action idle) {
         string idx=Path.Combine(dir,Patch.Index),bak=Path.Combine(dir,Patch.Backup),info=Path.Combine(dir,Patch.Info);
         Assert(patch.Inspect(dir)==Status.Ready);
-        int count=patch.Applied;
+        const int count=2017;
         CopyFixture(root,"unchanged",dir);
         Assert(patch.Inspect(dir)==Status.Ready && patch.Applied==count && patch.Changed==0);
         patch.Change(dir,Status.Ready,idle);
@@ -93,6 +93,13 @@ internal static class Check {
         Console.WriteLine("PASS simulated Steam update, moved localization, official/changed/new strings, occupied archives, fresh rollback and no remaining translations");
     }
     [STAThread] public static int Main(string[] args) {
+        var dictionary=new Localization();
+        int applied,changed,official;
+        var en=System.Text.Encoding.UTF8.GetBytes("\"lang\"\n{\n\"Language\" \"English\"\n\"Tokens\"\n{\n}\n}");
+        Func<string,byte[]> russian=value=>System.Text.Encoding.UTF8.GetBytes(
+            "\"lang\"\n{\n\"Language\" \"Russian\"\n\"Tokens\"\n{\n\"example\" \""+value+"\n}\n}");
+        Assert(dictionary.Merge(en,russian("first\nsecond \\\"quoted\\\"\nthird\" // note"),out applied,out changed,out official)==null);
+        Block(()=>dictionary.Merge(en,russian("first\nunterminated"),out applied,out changed,out official));
         var patch=new Patch();
         var dir=Directory.CreateDirectory(Path.Combine(args[1],"fixture-"+Guid.NewGuid().ToString("N"))).FullName;
         var idx=Path.Combine(dir,Patch.Index);var bak=Path.Combine(dir,Patch.Backup);var info=Path.Combine(dir,Patch.Info);
@@ -101,6 +108,7 @@ internal static class Check {
         Assert(patch.Inspect(dir)==Status.Missing);
         CopyFixture(args[0],"reference",dir);
         if(patch.Inspect(dir)!=Status.Ready)throw new Exception(patch.Detail);
+        Assert(patch.Applied==1089 && patch.Official==928 && patch.Changed==0);
         string part=Path.Combine(dir,patch.Shard);
         string[] steam={@"C:\Program Files (x86)\Steam"};
         const string sample=@"D:\Games\steamapps\common\dota 2 beta\game\dota";
