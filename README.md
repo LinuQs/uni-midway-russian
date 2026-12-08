@@ -8,7 +8,7 @@
 
 ### [Скачать русификатор для Windows с сайта Uni](https://unispot.io/tools/dota-2/midway)
 
-На странице доступны готовый EXE и инструкция по откату. Программа распространяется без цифровой подписи.
+На странице доступны готовый EXE и инструкция по откату. Программа распространяется без цифровой подписи. [Отчёт VirusTotal для версии 0.3.3](https://www.virustotal.com/gui/file/9e5a2d46acd5263a54edc19663e0930fc33dbc729e6defe4219ea1004b176a5f).
 
 **[UniPlus Overlay для Dota 2](https://unispot.io/products/overlay)** · [Сайт Uni](https://unispot.io/) · [Канал в Telegram](https://t.me/unispotio)
 
