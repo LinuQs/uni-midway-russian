@@ -13,7 +13,7 @@ ENTRY = Struct("<IHHIIH")
 BLOCK = Struct("<HHII16s")
 EMPTY_SIGNATURE = bytes.fromhex("3412aa5501000000000000000000000000000000")
 SET = "dark_carnival_game_mode"
-ENGLISH_SHA256 = "8db4a9d190648c52678aae0a748819162d4a77ad76573bdbbd0de8f3a110779f"
+ENGLISH_SHA256 = "38813c14f5b5439293b41c7f250716898a14489c3640d13bdbcc02bef1f44228"
 PAIR = re.compile(r'^[ \t]*"([^"\r\n]+)"[ \t]+"((?:[^"\\]|\\.)*)"', re.M)
 PARAM = re.compile(r'%[a-zA-Z_][\w.:]*%|\{[a-z]:[^{}]+\}|%[sd]\d+|<[^>]+>|%%')
 
@@ -104,6 +104,11 @@ def formatting(text):
             text.count('%'), text.count(r'\n'))
 
 
+def checked_format(text):
+    # Russian dates and multipliers use different suffixes.
+    return formatting(normalize(text.replace("10th, 2026","10, 2026").replace("2x damage","2 damage")))
+
+
 def translate(original, english, candidates):
     ru = tokens(original)
     en = tokens(english)
@@ -119,10 +124,10 @@ def translate(original, english, candidates):
             need(key in ru or key.casefold() not in existing, "Different case: " + key)
             value = normalize(value)
             need(value and not re.search(r'[\x00\r\n]', value), "Invalid value: " + key)
-            if formatting(en[key]) != formatting(value):
+            if checked_format(en[key]) != formatting(value):
                 counts["format_skipped"] += 1
                 print("Skipped incompatible format:", key)
-            elif value == en[key]:
+            elif value == en[key] and key in ru:
                 counts["unchanged"] += 1
             else:
                 changes[key] = value
@@ -200,7 +205,10 @@ def build(game, locale, out):
     need(sha256(english.encode()).hexdigest() == ENGLISH_SHA256,
          "English source changed. Review translations before updating the reference hash.")
     dictionary = load(locale / "uni-ru.json")
-    payload, counts = translate(base.decode("utf-8-sig"), english, dictionary)
+    main = {k:v for k,v in dictionary.items() if not k.startswith("addon/")}
+    folder = game.parent / "dota_addons/dark_carnival/resource"
+    addon = {lang:(folder / f"addon_{lang}.txt").read_bytes() for lang in ("english","russian")}
+    payload, counts = translate(base.decode("utf-8-sig"), english, main)
     need(payload, "No translations to install")
     stats = {"client": version, "shard": shard, "sets": {SET: counts},
              "source_archive": f"pak01_{source_archive:03}.vpk", "source_offset": source_offset}
@@ -239,7 +247,27 @@ def build(game, locale, out):
     out.mkdir(parents=True, exist_ok=True)
     # Ship only Uni wording and a fingerprint of each verified English value.
     en = tokens(english)
-    catalog = [[key, sha256(en[key].encode()).hexdigest(), normalize(value)]
+    other = tokens(addon["english"].decode("utf-8-sig"))
+    sources = en | {"addon/"+k:v for k,v in other.items()}
+    for key,value in dictionary.items():
+        source = sources[key]
+        need(checked_format(source) == formatting(normalize(value)), "Format mismatch: "+key)
+    # Verify both tables independently, including keys reused with different meanings.
+    for prefix,table_bytes in [("",base),("addon/",addon["russian"])]:
+        existing = {k.lower():v for k,v in tokens(table_bytes.decode("utf-8-sig")).items()}
+        for key,value in sources.items():
+            if key.startswith("addon/") != bool(prefix) or not value.strip() or key == prefix+"Language":
+                continue
+            current = existing.get(key.removeprefix(prefix).lower(),"")
+            if key in dictionary:
+                need(not re.search("[а-яё]",current,re.I),"Would replace Russian text: "+key)
+                current = dictionary[key]
+            need(current.strip(),"Missing translation: "+key)
+            visible = re.sub(r"<[^>]*>|\{[^{}]+\}|\$\w+","",current)
+            need(not re.search("[a-z]",visible,re.I) or re.search("[а-яё]",current,re.I),"English only: "+key)
+    for lang,data in addon.items():
+        (out / f"addon_{lang}.txt").write_bytes(data)
+    catalog = [[key, sha256(sources[key].encode()).hexdigest(), normalize(value)]
                for key, value in dictionary.items()]
     (out / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
     # Sparse copies contain only the two localization ranges needed by the tests.
@@ -253,9 +281,9 @@ def build(game, locale, out):
             f.seek(offset)
             f.write(blob)
     (fixture / "pak01_dir.vpk").write_bytes(original)
-    update_fixture(out / "update", en, dictionary, False)
-    update_fixture(out / "localized", en, dictionary, True)
-    update_fixture(out / "unchanged", en, dictionary, False, unchanged=True)
+    update_fixture(out / "update", en, main, False)
+    update_fixture(out / "localized", en, main, True)
+    update_fixture(out / "unchanged", en, main, False, unchanged=True)
     for name, data in outputs.items():
         (out / name).write_bytes(data)
     report = json.dumps(stats, ensure_ascii=False, indent=2)

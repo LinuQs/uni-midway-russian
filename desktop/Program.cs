@@ -15,9 +15,9 @@ using Forms=System.Windows.Forms;
 [assembly:AssemblyTitle("Uni · Русификатор Мидвэя")]
 [assembly:AssemblyProduct("Uni Midway")]
 [assembly:AssemblyCompany("Uni")]
-[assembly:AssemblyVersion("0.3.3.0")]
-[assembly:AssemblyFileVersion("0.3.3.0")]
-[assembly:AssemblyInformationalVersion("0.3.3-test")]
+[assembly:AssemblyVersion("0.3.4.0")]
+[assembly:AssemblyFileVersion("0.3.4.0")]
+[assembly:AssemblyInformationalVersion("0.3.4-test")]
 [assembly:System.Runtime.CompilerServices.InternalsVisibleTo("MidwayChecks")]
 
 namespace UniMidway {
@@ -118,10 +118,10 @@ internal sealed class Program {
     internal void Confirm() {
         confirming=true;
         bool install=state==Status.Ready;
-        if(state==Status.Retire)Notice("Убрать прежнюю копию?","Uni перенесёт опознанные остатки прежней установки в отдельную папку рядом с игрой. Текущий индекс останется без изменений.","#F4CC79");
+        if(state==Status.Retire)Notice("Убрать прежнюю копию?","Uni перенесёт опознанные остатки прежней установки в отдельную папку рядом с игрой. Если остался текст Uni, программа восстановит исходный текст события.","#F4CC79");
         else Notice(install?"Установить перевод?":"Вернуть оригинал?",
-            install?"Uni сохранит исходный индекс, обновит pak01_dir.vpk и добавит "+patch.Shard+". Valve не подтверждала безопасность модификации. Перед обновлением игры верните оригинал.":
-            "Uni проверит резервную копию, восстановит исходный индекс и уберёт свой архив перевода. Другие файлы игры останутся на месте.","#F4CC79");
+            install?"Uni сохранит копии, обновит индекс и текст события, добавит "+patch.Shard+". Valve не подтверждала безопасность модификации. Перед обновлением игры верните оригинал.":
+            "Uni проверит копии, восстановит индекс и текст события, если они ещё содержат перевод, и уберёт свой архив.","#F4CC79");
         Get<Button>("Browse").IsEnabled=false;
         Get<Button>("Refresh").Content="Отмена";
         Get<Button>("Action").Content=install?"Подтвердить установку":state==Status.Retire?"Подтвердить перенос":"Подтвердить откат";
@@ -137,8 +137,8 @@ internal sealed class Program {
             case Status.Ready:
                 title=restored?"Оригинал восстановлен":"Можно установить перевод";color="#8ED7AD";enabled=true;
                 hint=restored?"Файлы перевода удалены. Можно запускать Dota 2.":
-                    "Строк к установке: "+patch.Applied+". "+(patch.Changed>0?"Изменены или удалены в игре: "+patch.Changed+". ":"")+
-                    (patch.Previous?"Прежний комплект Uni переместится в отдельную папку. Для отката сохраним текущий индекс.":"Uni сохранит копию текущего индекса. Для отката откройте программу и выберите «Вернуть оригинал».");break;
+                    "Записей к установке: "+patch.Applied+". "+(patch.Changed>0?"Изменены в игре: "+patch.Changed+". ":"")+
+                    (patch.Previous?"Прежний комплект Uni переместится в отдельную папку. Для отката сохраним текущие файлы.":"Uni сохранит оригиналы файлов. Для отката откройте программу и выберите «Вернуть оригинал».");break;
             case Status.Current: case Status.Retire:
                 title="Нет подходящих строк для установки";
                 hint="Все знакомые строки уже переведены в игре, изменились или удалены. Uni не будет менять индекс.";
@@ -146,7 +146,7 @@ internal sealed class Program {
                 break;
             case Status.Installed:
                 title="Перевод установлен";color="#8ED7AD";enabled=true;button="Вернуть оригинал";
-                hint=patch.LegacyInstalled?"Установлен перевод 0.2.0. Чтобы обновить его, нажмите «Вернуть оригинал», а затем установите новый перевод.":"Можно закрыть русификатор и запустить игру на русском языке. Перед обновлением Dota 2 верните оригинал.";break;
+                hint=patch.LegacyInstalled?"Установлена предыдущая версия. Чтобы обновить его, нажмите «Вернуть оригинал», а затем установите новый перевод.":"Можно закрыть русификатор и запустить игру на русском языке. Перед обновлением Dota 2 верните оригинал.";break;
             case Status.Partial: case Status.CleanUp:
                 title="Завершите восстановление";button="Вернуть оригинал";enabled=true;
                 hint="Uni проверит резервную копию и уберёт оставшиеся файлы перевода.";break;

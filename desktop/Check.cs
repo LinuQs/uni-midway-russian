@@ -53,7 +53,7 @@ internal static class Check {
     static void UpdatedClient(Patch patch,string root,string dir,Action idle) {
         string idx=Path.Combine(dir,Patch.Index),bak=Path.Combine(dir,Patch.Backup),info=Path.Combine(dir,Patch.Info);
         Assert(patch.Inspect(dir)==Status.Ready);
-        const int count=2017;
+        const int count=117;
         CopyFixture(root,"unchanged",dir);
         Assert(patch.Inspect(dir)==Status.Ready && patch.Applied==count && patch.Changed==0);
         patch.Change(dir,Status.Ready,idle);
@@ -76,8 +76,8 @@ internal static class Check {
         Assert(File.ReadAllBytes(bak).SequenceEqual(fresh));
         var current=new Vpk(File.ReadAllBytes(idx));
         string ru=System.Text.Encoding.UTF8.GetString(current.Read(dir,true));
-        Assert(ru.Contains("Официальный перевод") && ru.Contains("Сохранить") && ru.Contains("EventTonko_CooldownReduction"));
-        Assert(!ru.Contains("EventTonko_AoEBonus") && !ru.Contains("new_event_text"));
+        Assert(ru.Contains("Официальный перевод") && ru.Contains("Сохранить") && ru.Contains("DarkCarnival_KilledByCreatureNoLives"));
+        Assert(!ru.Contains("DarkCarnival_KilledByEliteNoLives") && !ru.Contains("new_event_text"));
         Assert(File.ReadAllText(info).Contains("archive=pak01_713.vpk"));
         patch.Change(dir,Status.Installed,idle);
         Assert(File.ReadAllBytes(idx).SequenceEqual(fresh));
@@ -101,14 +101,22 @@ internal static class Check {
         Assert(dictionary.Merge(en,russian("first\nsecond \\\"quoted\\\"\nthird\" // note"),out applied,out changed,out official)==null);
         Block(()=>dictionary.Merge(en,russian("first\nunterminated"),out applied,out changed,out official));
         var patch=new Patch();
-        var dir=Directory.CreateDirectory(Path.Combine(args[1],"fixture-"+Guid.NewGuid().ToString("N"))).FullName;
+        var game=Directory.CreateDirectory(Path.Combine(args[1],"fixture-"+Guid.NewGuid().ToString("N"))).FullName;
+        var dir=Directory.CreateDirectory(Path.Combine(game,"dota")).FullName;
+        var resource=Directory.CreateDirectory(Path.Combine(game,@"dota_addons\dark_carnival\resource")).FullName;
+        foreach(string lang in new[]{"english","russian"}) {
+            string name="addon_"+lang+".txt";
+            File.Copy(Path.Combine(args[0],name),Path.Combine(resource,name));
+        }
+        string addon=Path.Combine(resource,"addon_russian.txt");
+        byte[] originalAddon=File.ReadAllBytes(addon);
         var idx=Path.Combine(dir,Patch.Index);var bak=Path.Combine(dir,Patch.Backup);var info=Path.Combine(dir,Patch.Info);
         var original=File.ReadAllBytes(Path.Combine(args[0],"original.vpk"));
         Action idle=delegate{};
         Assert(patch.Inspect(dir)==Status.Missing);
         CopyFixture(args[0],"reference",dir);
         if(patch.Inspect(dir)!=Status.Ready)throw new Exception(patch.Detail);
-        Assert(patch.Applied==1089 && patch.Official==928 && patch.Changed==0);
+        Assert(patch.Applied==1501 && patch.Official==0 && patch.Changed==0);
         string part=Path.Combine(dir,patch.Shard);
         string[] steam={@"C:\Program Files (x86)\Steam"};
         const string sample=@"D:\Games\steamapps\common\dota 2 beta\game\dota";
@@ -120,15 +128,17 @@ internal static class Check {
         Assert(patch.Inspect(dir)==Status.Ready && Path.Combine(dir,patch.Shard)!=part);
         Assert(File.ReadAllText(part)=="Steam");File.Delete(part);
         int step=0;
-        Block(()=>patch.Change(dir,Status.Ready,delegate{if(++step==4)throw new IOException("interrupted");}));
-        Assert(patch.Inspect(dir)==Status.Ready && !File.Exists(info));
+        Block(()=>patch.Change(dir,Status.Ready,delegate{if(++step==6)throw new IOException("interrupted");}));
+        Assert(patch.Inspect(dir)==Status.Ready && !File.Exists(info) && File.ReadAllBytes(addon).SequenceEqual(originalAddon));
         patch.Change(dir,Status.Ready,idle);
         Assert(File.ReadAllBytes(idx).SequenceEqual(File.ReadAllBytes(Path.Combine(args[0],"patched.vpk"))));
         Assert(File.ReadAllBytes(part).SequenceEqual(File.ReadAllBytes(Path.Combine(args[0],patch.Shard))));
         Assert(File.ReadAllBytes(bak).SequenceEqual(original));
+        Assert(File.ReadAllText(addon).Contains("Кристалл") && !File.ReadAllBytes(addon).SequenceEqual(originalAddon));
         Block(()=>patch.Change(dir,Status.Ready,idle));
         patch.Change(dir,Status.Installed,idle);
         Assert(File.ReadAllBytes(idx).SequenceEqual(original)&&!File.Exists(info)&&!File.Exists(part));
+        Assert(File.ReadAllBytes(addon).SequenceEqual(originalAddon));
         Console.WriteLine("PASS byte-exact reference install, rollback, collision, repeat and interrupted write");
         patch.Change(dir,Status.Ready,idle);
         File.AppendAllText(bak,"corrupt");
@@ -165,7 +175,19 @@ internal static class Check {
             Assert(!((Button)app.Window.FindName("Action")).IsEnabled);
             Console.WriteLine("PASS blocked installation while Steam or Dota is running");
         }
-        UpdatedClient(patch,args[0],dir,idle);Directory.Delete(dir,true);
+        patch.Change(dir,Status.Ready,idle);
+        File.WriteAllBytes(idx,original);
+        Assert(patch.Inspect(dir)==Status.CleanUp);
+        patch.Change(dir,Status.CleanUp,idle);
+        Assert(File.ReadAllBytes(addon).SequenceEqual(originalAddon));
+        patch.Change(dir,Status.Ready,idle);
+        File.WriteAllText(addon,"Steam replacement");
+        Assert(patch.Inspect(dir)==Status.Partial);
+        patch.Change(dir,Status.Partial,idle);
+        Assert(File.ReadAllText(addon)=="Steam replacement");
+        File.WriteAllText(addon,"\"lang\"\n{\n\"Language\" \"Russian\"\n\"Tokens\"\n{\n}\n}");
+        File.WriteAllText(Path.Combine(resource,"addon_english.txt"),File.ReadAllText(addon).Replace("Russian","English"));
+        UpdatedClient(patch,args[0],dir,idle);Directory.Delete(game,true);
         Console.WriteLine("PASS corrupt backup, changed index, missing shard and orphan recovery");
         var found=Program.Find();Console.WriteLine("Steam detection (read only): "+patch.Inspect(found));
         if(found!=null)Console.WriteLine("Actual path blocker: "+(Patch.Blocker(found)??"none"));

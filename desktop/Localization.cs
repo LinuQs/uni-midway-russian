@@ -7,7 +7,7 @@ using System.IO.Compression;
 
 namespace UniMidway {
 internal sealed class Localization {
-    sealed class Row { internal string Key, EnglishHash, Russian; }
+    sealed class Row { internal string Key, EnglishHash, Russian; internal bool Addon; }
     readonly List<Row> rows=new List<Row>();
     static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
     const string Entry=@"[ \t]*""([^""\r\n]+)""[ \t]+""((?:[^""\\]|\\.)*)""[ \t]*(?://[^\r\n]*)?";
@@ -37,7 +37,11 @@ internal sealed class Localization {
         using(var r=new BinaryReader(new GZipStream(Patch.Resource("patch"),CompressionMode.Decompress))) {
             int count=r.ReadInt32();
             if(count<=0 || count>100000)throw new InvalidDataException();
-            for(int i=0;i<count;i++)rows.Add(new Row{Key=Field(r),EnglishHash=Field(r),Russian=Field(r)});
+            for(int i=0;i<count;i++) {
+                string key=Field(r);
+                bool addon=key.StartsWith("addon/",StringComparison.Ordinal);
+                rows.Add(new Row{Key=addon?key.Substring(6):key,Addon=addon,EnglishHash=Field(r),Russian=Field(r)});
+            }
         }
     }
     sealed class Table {
@@ -67,15 +71,25 @@ internal sealed class Localization {
         }
         internal static InvalidDataException Invalid() {return new InvalidDataException("Формат локализации Dota изменился. Нужна проверка новой версии.");}
     }
-    internal byte[] Merge(byte[] english,byte[] russian,out int applied,out int changed,out int official) {
+    // These are stale English labels in the Russian table of client 7020.
+    static bool EnglishFallback(string source,string current) {
+        return current.Equals(source,StringComparison.OrdinalIgnoreCase) ||
+            (source=="Ghost Ship" && current=="Ghostship") ||
+            (source=="Morph: Ghost Ship" && current=="Morph: Ghostship") ||
+            (source=="Disposed" && current=="Dispose") ||
+            (source=="Swiftslash" && current=="Yurnero's Katana") ||
+            (source=="Healing Ward" && current=="Healing Mask");
+    }
+    internal byte[] Merge(byte[] english,byte[] russian,out int applied,out int changed,out int official,bool addon=false) {
         var en=new Table(english,"English");var ru=new Table(russian,"Russian");
         var additions=new StringBuilder();
         applied=changed=official=0;
         foreach(var row in rows) {
+            if(row.Addon!=addon)continue;
             string source,current;
-            if(!en.Values.TryGetValue(row.Key,out source)){changed++;continue;}
+            if(!en.Values.TryGetValue(row.Key,out source))continue;
             bool exists=ru.Values.TryGetValue(row.Key,out current);
-            if(exists && !String.IsNullOrWhiteSpace(current) && current!=source){official++;continue;}
+            if(exists && !String.IsNullOrWhiteSpace(current) && !EnglishFallback(source,current)){official++;continue;}
             if(Patch.Hash(Utf8.GetBytes(source))!=row.EnglishHash){changed++;continue;}
             if(exists) {
                 int i=ru.Positions[row.Key];
